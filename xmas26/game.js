@@ -14,6 +14,7 @@ const CONFIG = {
   legSeconds: [1.48, 1.42, 1.32, 1.16],
   arcHeights: [70, 104, 94, 88],
   baseDurationScale: .72,
+  childFasterDurationScale: .72,
   sprintAt: 5,
   sprintSpeedMultiplier: 1.3,
   doubleThrowsFrom: 10,
@@ -37,6 +38,7 @@ const ITEM_NAMES = { post: 'Christmas post', gift: 'Present', suspicious: 'Suspi
 const byId = id => document.getElementById(id);
 const feedback = byId('feedback');
 const soundToggle = byId('sound-toggle');
+const childModeToggle = byId('child-mode');
 const touchButtons = [byId('move-left'), byId('move-right')];
 const phases = ['title-panel', 'rescue-panel', 'inspection'];
 const randomInt = (min, max) => Phaser.Math.Between(min, max);
@@ -140,6 +142,9 @@ soundToggle.addEventListener('click', () => {
   soundToggle.setAttribute('aria-pressed', String(enabled));
   if (soundOutput) soundOutput.gain.value = Number(enabled);
   if (enabled) unlockSound();
+});
+childModeToggle.addEventListener('click', () => {
+  childModeToggle.setAttribute('aria-pressed', String(childModeToggle.getAttribute('aria-pressed') !== 'true'));
 });
 
 function planRescues() {
@@ -420,8 +425,10 @@ class RescueScene extends Phaser.Scene {
     const rescued = this.collected.length;
     const spread = CONFIG.landingSpread;
     const landings = CONFIG.landingZones.map(x => x + randomInt(-spread, spread));
-    let scale = CONFIG.baseDurationScale;
+    const childMode = childModeToggle.getAttribute('aria-pressed') === 'true';
+    let scale = childMode ? 1 : CONFIG.baseDurationScale;
     if (rescued >= CONFIG.fastestAt) scale = CONFIG.fastestDurationScale;
+    else if (rescued >= CONFIG.sprintAt && childMode) scale = CONFIG.childFasterDurationScale;
     else if (rescued >= CONFIG.sprintAt && rescued < CONFIG.doubleThrowsFrom) {
       scale /= CONFIG.sprintSpeedMultiplier;
     }

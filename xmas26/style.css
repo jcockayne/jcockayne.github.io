@@ -82,15 +82,20 @@ h1 strong { color: var(--gold); }
 kbd { padding: 1px 4px; border: 1px solid #6e8b9f; background: #243a50; color: white; }
 #feedback { color: var(--mint); }
 .drag-help { display: none; color: var(--gold); }
-.sound-toggle {
-  display: grid;
-  place-items: center;
-  margin-left: auto;
-  width: 44px;
-  height: 44px;
+.control-options { display: flex; gap: 6px; margin-left: auto; }
+.child-mode, .sound-toggle {
+  min-height: 44px;
   border: 1px solid #729898;
   background: #243a50;
   color: var(--mint);
+}
+.child-mode { padding: 0 7px; white-space: nowrap; }
+.child-mode:hover { background: #3c5971; }
+.child-mode[aria-pressed="true"] { background: var(--mint); color: #17283a; }
+.sound-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
 }
 .sound-toggle:not(:disabled):hover { background: #3c5971; }
 .sound-toggle[aria-pressed="false"], .sound-toggle:disabled { color: var(--muted); }

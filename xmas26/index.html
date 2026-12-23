@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#10182c">
   <title>Naughty Elf Present Rescue</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./style.css?v=mobile">
+  <link rel="stylesheet" href="./style.css?v=child-mode">
   <script defer src="./phaser.min.js"></script>
-  <script type="module" src="./game.js?v=mobile"></script>
+  <script type="module" src="./game.js?v=child-mode"></script>
 </head>
 <body>
   <main class="arcade">
@@ -44,9 +44,12 @@
           <p class="key-help"><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to move</p>
           <p class="drag-help">Drag across the yard to move.<span class="rotate-hint"> Turn sideways for a wider view.</span></p>
           <p id="feedback" role="status">Watch the arc and bounce each delivery into the sleigh.</p>
-          <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Sound" aria-pressed="true" title="Toggle sound">
-            <span class="speaker" aria-hidden="true"><span class="speaker-mark"></span></span>
-          </button>
+          <div class="control-options">
+            <button class="child-mode" id="child-mode" type="button" aria-pressed="false">Child mode</button>
+            <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Sound" aria-pressed="true" title="Toggle sound">
+              <span class="speaker" aria-hidden="true"><span class="speaker-mark"></span></span>
+            </button>
+          </div>
           <div class="touch-controls" aria-label="Touch controls">
             <button id="move-left" type="button" aria-label="Move left" disabled>←</button>
             <button id="move-right" type="button" aria-label="Move right" disabled>→</button>
