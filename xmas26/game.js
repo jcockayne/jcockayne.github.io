@@ -190,6 +190,90 @@ function showCollection(collected) {
     collected.filter(delivery => delivery.type === 'suspicious').length + ' suspicious parcels';
 }
 
+function enableLetterSorting(grid, buttons, letters) {
+  const status = byId('inspection-status');
+  const ghost = document.createElement('span');
+  ghost.className = 'letter letter-ghost';
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.hidden = true;
+  grid.append(ghost);
+  grid.classList.add('sortable');
+  let selected = -1;
+  let gesture;
+  let suppressClick = false;
+
+  function render() {
+    buttons.forEach((button, index) => {
+      button.firstElementChild.textContent = letters[index];
+      button.setAttribute('aria-label', 'Letter ' + letters[index] + ', position ' + (index + 1));
+      button.setAttribute('aria-pressed', String(index === selected));
+    });
+  }
+
+  function move(from, to) {
+    if (from !== to) {
+      const [letter] = letters.splice(from, 1);
+      letters.splice(to, 0, letter);
+    }
+    selected = -1;
+    render();
+    status.textContent = letters.every((letter, index) => letter === CLUE[index])
+      ? 'Clue decoded! Check that spot for your next clue.'
+      : 'Letter ' + letters[to] + ' is in position ' + (to + 1) + '.';
+  }
+
+  buttons.forEach((button, index) => {
+    button.removeAttribute('aria-disabled');
+    button.addEventListener('click', event => {
+      if (suppressClick && event.detail > 0) {
+        suppressClick = false;
+        return;
+      }
+      if (selected !== -1) {
+        move(selected, index);
+      } else {
+        selected = index;
+        render();
+        status.textContent = 'Letter ' + letters[index] + ' selected. Choose a position.';
+      }
+    });
+    button.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      suppressClick = false;
+      gesture = { id: event.pointerId, from: index, x: event.clientX, y: event.clientY };
+      button.setPointerCapture(event.pointerId);
+    });
+  });
+
+  grid.onpointermove = event => {
+    if (gesture?.id !== event.pointerId) return;
+    if (ghost.hidden) {
+      if (Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) < 7) return;
+      ghost.textContent = letters[gesture.from];
+      ghost.hidden = false;
+    }
+    ghost.style.left = event.clientX + 'px';
+    ghost.style.top = event.clientY + 'px';
+  };
+  grid.onpointerup = event => {
+    if (gesture?.id !== event.pointerId) return;
+    const { from } = gesture;
+    gesture = undefined;
+    if (ghost.hidden) return;
+    ghost.hidden = true;
+    suppressClick = true;
+    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('button');
+    const destination = buttons.indexOf(target);
+    if (destination !== -1) move(from, destination);
+  };
+  grid.onlostpointercapture = grid.onpointercancel = grid.onpointerleave = event => {
+    if (gesture?.id !== event.pointerId) return;
+    gesture = undefined;
+    ghost.hidden = true;
+  };
+  render();
+}
+
 function inspect(collected) {
   showPanel('inspection');
   byId('inspection-title').focus();
@@ -199,6 +283,8 @@ function inspect(collected) {
   let opened = 0;
   byId('inspection-status').textContent = '0 / ' + parcels.length + ' opened';
 
+  const grid = byId('parcels');
+  grid.classList.remove('sortable');
   const buttons = parcels.map(({ letter }, index) => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -216,14 +302,15 @@ function inspect(collected) {
       opened++;
       byId('inspection-status').textContent = opened + ' / ' + parcels.length + ' opened';
       if (opened === parcels.length) {
-        byId('inspection-copy').textContent = 'Rearrange these letters to find where the elves hid your next clue.';
+        byId('inspection-copy').textContent = 'Drag the letters into order, or select a letter and then its new spot.';
         byId('inspection-status').textContent = 'All suspicious parcels checked.';
         byId('replay').hidden = false;
+        enableLetterSorting(grid, buttons, parcels.map(parcel => parcel.letter));
       }
     }, { once: true });
     return button;
   });
-  byId('parcels').replaceChildren(...buttons);
+  grid.replaceChildren(...buttons);
 }
 
 class RescueScene extends Phaser.Scene {

@@ -172,6 +172,28 @@ progress::-moz-progress-bar { background: var(--mint); }
 .parcels button[aria-disabled="true"] { cursor: default; background: #f8e5b5; color: #39274a; border-color: #f8e5b5; }
 .parcels .icon { transform: scale(1.45); }
 .letter { font-size: clamp(20px, 4vw, 35px); font-weight: bold; }
+.parcels.sortable button, .letter-ghost {
+  border: 1px solid #f8e5b5;
+  background: #f8e5b5;
+  color: #39274a;
+}
+.parcels.sortable button { cursor: grab; touch-action: none; user-select: none; }
+.parcels.sortable button[aria-pressed="true"] {
+  outline: 2px dashed #f6ecd9;
+  outline-offset: 2px;
+  background: #ffd68a;
+}
+.letter-ghost {
+  position: fixed;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  pointer-events: none;
+  transform: translate(-50%, -60%);
+  box-shadow: 3px 3px #0a1320;
+}
 .inspection-status { color: var(--mint); }
 .quiet { margin-top: 12px; padding: 6px 8px; border: 1px solid var(--line); background: #243a50; color: white; }
 @media (max-width: 660px) {
