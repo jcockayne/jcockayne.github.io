@@ -43,6 +43,8 @@ h1 strong { color: var(--gold); }
 .stage { position: relative; background: #172440; display: grid; align-items: center; }
 #yard { grid-area: 1 / 1; aspect-ratio: 760 / 500; align-self: start; }
 #yard canvas { display: block; width: 100% !important; height: auto !important; image-rendering: pixelated; }
+#yard.playing { touch-action: none; user-select: none; cursor: grab; }
+#yard.playing:active { cursor: grabbing; }
 .stage-card, .inspection {
   grid-area: 1 / 1;
   z-index: 1;
@@ -79,6 +81,7 @@ h1 strong { color: var(--gold); }
 }
 kbd { padding: 1px 4px; border: 1px solid #6e8b9f; background: #243a50; color: white; }
 #feedback { color: var(--mint); }
+.drag-help { display: none; color: var(--gold); }
 .sound-toggle {
   display: grid;
   place-items: center;
@@ -205,4 +208,49 @@ progress::-moz-progress-bar { background: var(--mint); }
 @media (pointer: coarse) {
   .touch-controls { display: flex; }
   .key-help { display: none; }
+  .drag-help { display: block; flex: 1; }
+  #feedback { order: 1; width: 100%; min-height: 2.4em; }
+  .touch-controls { order: 2; }
+}
+
+/* Put the status and controls beside the yard on short landscape screens. */
+@media (orientation: landscape) and (max-height: 540px) {
+  .arcade {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(156px, 27vw, 240px);
+    grid-template-rows: auto auto auto;
+    align-content: center;
+    gap: 8px;
+    max-width: calc(152dvh + clamp(156px, 27vw, 240px));
+    min-height: 100dvh;
+    padding: 6px;
+  }
+  .cabinet, .play-panel { display: contents; }
+  .stage { grid-area: 1 / 1 / 4 / 2; align-self: center; outline: 2px solid var(--line); }
+  .masthead { grid-area: 1 / 2; margin: 0; }
+  .kicker, .collection, .inventory h2, .rotate-hint { display: none; }
+  h1 { font-size: clamp(17px, 3vw, 25px); }
+  .inventory { grid-area: 2 / 2; padding: 6px 9px; }
+  .counter { margin: 0 0 4px; }
+  .counter strong { font-size: 22px; }
+  .parcel-count { margin-top: 6px; }
+  .controls { grid-area: 3 / 2; padding: 6px; gap: 6px; background: var(--panel); }
+  .key-help, .drag-help { flex: 1; }
+  .stage-card, .inspection {
+    width: min(450px, calc(100% - 20px));
+    margin: 6px auto;
+    padding: 12px;
+    max-height: calc(100dvh - 28px);
+    overflow-y: auto;
+  }
+  .stage-card h2, .inspection h2 { font-size: 18px; }
+  .stage-card p, .inspection p { font-size: 12px; margin-top: 5px; }
+  .parcels { margin-top: 8px; gap: 5px; }
+  .parcels button { aspect-ratio: auto; }
+  .action { margin-top: 8px; min-height: 44px; }
+}
+@media (orientation: landscape) and (max-height: 300px) {
+  .masthead, .drag-help, .key-help { display: none; }
+  .controls { padding: 2px; gap: 3px; }
+  .touch-controls { flex: 1; order: 0; }
 }

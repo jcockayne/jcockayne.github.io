@@ -13,8 +13,9 @@ const CONFIG = {
   landingZones: [234, 375, 522],
   legSeconds: [1.48, 1.42, 1.32, 1.16],
   arcHeights: [70, 104, 94, 88],
-  fasterAt: 5,
-  fasterDurationScale: .72,
+  baseDurationScale: .72,
+  sprintAt: 5,
+  sprintSpeedMultiplier: 1.3,
   doubleThrowsFrom: 10,
   fastestAt: 15,
   fastestDurationScale: .56,
@@ -340,7 +341,31 @@ class RescueScene extends Phaser.Scene {
         button.addEventListener(eventName, event => this.touch[index].delete(event.pointerId));
       }
     }
-    window.addEventListener('blur', () => this.touch.forEach(pointers => pointers.clear()));
+    const yard = byId('yard');
+    const aimDrag = event => {
+      const bounds = yard.getBoundingClientRect();
+      this.targetX = (event.clientX - bounds.left) * CONFIG.width / bounds.width;
+    };
+    yard.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0 || !yard.classList.contains('playing')) return;
+      yard.setPointerCapture(event.pointerId);
+      this.dragId = event.pointerId;
+      aimDrag(event);
+    });
+    yard.addEventListener('pointermove', event => {
+      if (event.pointerId === this.dragId) aimDrag(event);
+    });
+    yard.addEventListener('pointerup', event => {
+      if (event.pointerId !== this.dragId) return;
+      aimDrag(event);
+      this.dragId = null;
+    });
+    for (const eventName of ['pointercancel', 'lostpointercapture']) {
+      yard.addEventListener(eventName, event => {
+        if (event.pointerId === this.dragId) this.clearControls();
+      });
+    }
+    window.addEventListener('blur', () => this.clearControls());
     byId('start').addEventListener('click', () => this.startRound());
     byId('replay').addEventListener('click', () => this.startRound());
     byId('inspect').addEventListener('click', () => inspect(this.collected));
@@ -358,7 +383,15 @@ class RescueScene extends Phaser.Scene {
     showCollection(this.collected);
   }
 
+  clearControls() {
+    this.touch.forEach(pointers => pointers.clear());
+    this.dragId = null;
+    this.targetX = null;
+  }
+
   startRound() {
+    this.clearControls();
+    byId('yard').classList.add('playing');
     unlockSound();
     this.pending = planRescues();
     this.retry = [];
@@ -370,7 +403,7 @@ class RescueScene extends Phaser.Scene {
     showPanel();
     byId('parcels').replaceChildren();
     for (const button of touchButtons) button.disabled = false;
-    byId('play-panel').focus();
+    byId('play-stage').focus({ preventScroll: true });
     this.prepareThrow('Watch the arc and bounce each delivery into the sleigh.');
   }
 
@@ -387,9 +420,11 @@ class RescueScene extends Phaser.Scene {
     const rescued = this.collected.length;
     const spread = CONFIG.landingSpread;
     const landings = CONFIG.landingZones.map(x => x + randomInt(-spread, spread));
-    let scale = 1;
+    let scale = CONFIG.baseDurationScale;
     if (rescued >= CONFIG.fastestAt) scale = CONFIG.fastestDurationScale;
-    else if (rescued >= CONFIG.fasterAt) scale = CONFIG.fasterDurationScale;
+    else if (rescued >= CONFIG.sprintAt && rescued < CONFIG.doubleThrowsFrom) {
+      scale /= CONFIG.sprintSpeedMultiplier;
+    }
     const durations = CONFIG.legSeconds.map(seconds => seconds * scale * (1 + randomInt(-3, 3) / 100));
     // Keep the last scheduled parcel out of the pair so it is always rescue #20.
     const paired = rescued >= CONFIG.doubleThrowsFrom && this.pending.length > 2;
@@ -470,7 +505,8 @@ class RescueScene extends Phaser.Scene {
     if (this.collected.length === CONFIG.target) {
       this.phase = 'done';
       feedback.textContent = 'All 20 items rescued.';
-      this.touch.forEach(pointers => pointers.clear());
+      this.clearControls();
+      byId('yard').classList.remove('playing');
       for (const button of touchButtons) button.disabled = true;
       this.time.delayedCall(550, () => {
         showPanel('rescue-panel');
@@ -478,7 +514,7 @@ class RescueScene extends Phaser.Scene {
       });
     } else {
       const rescued = this.collected.length;
-      if (rescued === CONFIG.fasterAt) feedback.textContent = 'The elves are throwing faster!';
+      if (rescued === CONFIG.sprintAt) feedback.textContent = 'The elves are throwing faster!';
       else if (rescued === CONFIG.doubleThrowsFrom) feedback.textContent = 'Here come the double deliveries!';
       else if (rescued === CONFIG.fastestAt) feedback.textContent = 'The elves have gone full speed!';
       else feedback.textContent = delivery.type === 'suspicious' ? 'Suspicious parcel secured.' : 'Safely in the sleigh!';
@@ -499,7 +535,12 @@ class RescueScene extends Phaser.Scene {
     if (['ready', 'flight', 'cooldown'].includes(this.phase)) {
       const left = this.keys.LEFT.isDown || this.keys.A.isDown || this.touch[0].size > 0;
       const right = this.keys.RIGHT.isDown || this.keys.D.isDown || this.touch[1].size > 0;
-      this.platformX = Phaser.Math.Clamp(this.platformX + (Number(right) - Number(left)) * CONFIG.platformSpeed * seconds, 148, 594);
+      const step = CONFIG.platformSpeed * seconds;
+      if (left || right) this.targetX = null;
+      const movement = this.targetX == null
+        ? (Number(right) - Number(left)) * step
+        : Phaser.Math.Clamp(this.targetX - this.platformX, -step, step);
+      this.platformX = Phaser.Math.Clamp(this.platformX + movement, 148, 594);
       if (this.phase === 'flight') {
         this.items = this.items.filter(actor => this.advanceItem(actor, seconds));
         if (this.items.length === 0 && this.phase !== 'done') this.finishThrow();

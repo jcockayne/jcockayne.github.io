@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#10182c">
   <title>Naughty Elf Present Rescue</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./style.css?v=letters">
+  <link rel="stylesheet" href="./style.css?v=mobile">
   <script defer src="./phaser.min.js"></script>
-  <script type="module" src="./game.js?v=letters"></script>
+  <script type="module" src="./game.js?v=mobile"></script>
 </head>
 <body>
   <main class="arcade">
@@ -18,8 +18,8 @@
     </header>
 
     <div class="cabinet">
-      <section id="play-panel" class="play-panel" aria-label="Workshop yard" tabindex="-1">
-        <div class="stage">
+      <div class="play-panel">
+        <section id="play-stage" class="stage" aria-label="Workshop yard" tabindex="-1">
           <div id="yard" aria-hidden="true"></div>
           <div id="title-panel" class="stage-card">
             <h2>Dad, we have a situation.</h2>
@@ -39,9 +39,10 @@
             <p id="inspection-status" class="inspection-status" role="status"></p>
             <button id="replay" class="quiet" type="button" hidden>Play again</button>
           </section>
-        </div>
+        </section>
         <footer class="controls">
           <p class="key-help"><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to move</p>
+          <p class="drag-help">Drag across the yard to move.<span class="rotate-hint"> Turn sideways for a wider view.</span></p>
           <p id="feedback" role="status">Watch the arc and bounce each delivery into the sleigh.</p>
           <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Sound" aria-pressed="true" title="Toggle sound">
             <span class="speaker" aria-hidden="true"><span class="speaker-mark"></span></span>
@@ -51,7 +52,7 @@
             <button id="move-right" type="button" aria-label="Move right" disabled>→</button>
           </div>
         </footer>
-      </section>
+      </div>
 
       <aside class="inventory" aria-labelledby="inventory-title">
         <h2 id="inventory-title">Sleigh manifest</h2>
