@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10182c">
+  <title>Naughty Elf Present Rescue</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./phaser.min.js"></script>
+  <script type="module" src="./game.js"></script>
+</head>
+<body>
+  <main class="arcade">
+    <header class="masthead">
+      <p class="kicker">★ &nbsp; North Pole · Christmas Eve</p>
+      <h1>Naughty Elf <strong>Present Rescue</strong></h1>
+    </header>
+
+    <div class="cabinet">
+      <section id="play-panel" class="play-panel" aria-label="Workshop yard" tabindex="-1">
+        <div class="stage">
+          <div id="yard" aria-hidden="true"></div>
+          <div id="title-panel" class="stage-card">
+            <h2>Dad, we have a situation.</h2>
+            <p>Three naughty elves have locked away your Christmas whisky. Now they’re lobbing post and presents out of Santa’s workshop.</p>
+            <p>Bounce <strong>20 items</strong> into the sleigh. Dropped parcels can be retried.</p>
+            <button id="start" class="action" type="button" disabled>Begin festive rescue</button>
+          </div>
+          <div id="rescue-panel" class="stage-card" hidden>
+            <h2>Christmas saved. Probably.</h2>
+            <p>All 20 deliveries made it. But ten of those presents looked rather suspicious.</p>
+            <button id="inspect" class="action" type="button">Check the parcels</button>
+          </div>
+          <section id="inspection" class="inspection" aria-labelledby="inspection-title" hidden>
+            <h2 id="inspection-title" tabindex="-1">Suspicious parcel inspection</h2>
+            <p id="inspection-copy">Open each parcel to check what the elves hid inside.</p>
+            <div id="parcels" class="parcels"></div>
+            <p id="inspection-status" class="inspection-status" role="status"></p>
+            <button id="replay" class="quiet" type="button" hidden>Play again</button>
+          </section>
+        </div>
+        <footer class="controls">
+          <p class="key-help"><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to move</p>
+          <p id="feedback" role="status">Watch the arc and bounce each delivery into the sleigh.</p>
+          <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Sound" aria-pressed="true" title="Toggle sound">
+            <span class="speaker" aria-hidden="true"><span class="speaker-mark"></span></span>
+          </button>
+          <div class="touch-controls" aria-label="Touch controls">
+            <button id="move-left" type="button" aria-label="Move left" disabled>←</button>
+            <button id="move-right" type="button" aria-label="Move right" disabled>→</button>
+          </div>
+        </footer>
+      </section>
+
+      <aside class="inventory" aria-labelledby="inventory-title">
+        <h2 id="inventory-title">Sleigh manifest</h2>
+        <p class="counter"><strong id="rescues">0</strong><span> / 20 rescued</span></p>
+        <progress id="progress" value="0" max="20" aria-label="Items rescued"></progress>
+        <ol id="collection" class="collection" aria-label="Rescued items"></ol>
+        <p class="parcel-count"><span class="icon suspicious" aria-hidden="true"></span><span id="suspicious-count">0 suspicious parcels</span></p>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
